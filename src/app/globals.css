@@ -3,25 +3,53 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #F5F0E8;
+  --background-secondary: #FFFFFF;
+  --foreground: #1A1A1A;
+  --foreground-secondary: #6B6B6B;
+  --primary: #B8860B;
+  --accent: #DAA520;
+  --border: #E0E0E0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+.dark {
+  --background: #0A0A0A;
+  --background-secondary: #141414;
+  --foreground: #FFFFFF;
+  --foreground-secondary: #A0A0A0;
+  --primary: #D4AF37;
+  --accent: #FFD700;
+  --border: #2A2A2A;
+}
+
+@layer base {
+  body {
+    color: var(--foreground);
+    background: var(--background);
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
   }
 }
 
-body {
-  color: var(--foreground);
+/* Custom scrollbar matching black and gold */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+::-webkit-scrollbar-thumb {
+  background: var(--primary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+.backdrop-blur-nav {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }

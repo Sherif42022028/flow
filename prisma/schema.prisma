@@ -1,0 +1,219 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  passwordHash  String    @map("password_hash")
+  fullName      String?   @map("full_name")
+  role          String    @default("admin")
+  isActive      Boolean   @default(true) @map("is_active")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  activityLogs  ActivityLog[]
+  orderChanges  OrderStatusHistory[]
+
+  @@map("users")
+}
+
+model Category {
+  id          String    @id @default(uuid())
+  name        String
+  slug        String    @unique
+  description String?
+  imageUrl    String?   @map("image_url")
+  sortOrder   Int       @default(0) @map("sort_order")
+  isActive    Boolean   @default(true) @map("is_active")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  products    Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id                String    @id @default(uuid())
+  name              String
+  slug              String    @unique
+  description       String?
+  shortDescription  String?   @map("short_description")
+  price             Decimal   @db.Decimal(10, 2)
+  compareAtPrice    Decimal?  @map("compare_at_price") @db.Decimal(10, 2)
+  categoryId        String?   @map("category_id")
+  sku               String?   @unique
+  material          String?
+  careInstructions  String?   @map("care_instructions")
+  isFeatured        Boolean   @default(false) @map("is_featured")
+  isNewArrival      Boolean   @default(false) @map("is_new_arrival")
+  isActive          Boolean   @default(true) @map("is_active")
+  gender            String    @default("unisex")
+  weightKg          Decimal?  @map("weight_kg") @db.Decimal(8, 3)
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  category      Category?       @relation(fields: [categoryId], references: [id])
+  images        ProductImage[]
+  sizes         ProductSize[]
+  colors        ProductColor[]
+  orderItems    OrderItem[]
+  reviews       Review[]
+
+  @@index([categoryId])
+  @@index([slug])
+  @@map("products")
+}
+
+model ProductImage {
+  id          String    @id @default(uuid())
+  productId   String    @map("product_id")
+  imageUrl    String    @map("image_url")
+  altText     String?   @map("alt_text")
+  sortOrder   Int       @default(0) @map("sort_order")
+  isPrimary   Boolean   @default(false) @map("is_primary")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("product_images")
+}
+
+model ProductSize {
+  id              String    @id @default(uuid())
+  productId       String    @map("product_id")
+  size            String
+  stockQuantity   Int       @default(0) @map("stock_quantity")
+  isAvailable     Boolean   @default(true) @map("is_available")
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  product         Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, size])
+  @@map("product_sizes")
+}
+
+model ProductColor {
+  id          String    @id @default(uuid())
+  productId   String    @map("product_id")
+  colorName   String    @map("color_name")
+  hexCode     String?   @map("hex_code")
+  imageUrl    String?   @map("image_url")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, colorName])
+  @@map("product_colors")
+}
+
+model Order {
+  id                String    @id @default(uuid())
+  orderNumber       String    @unique @map("order_number")
+  customerName      String    @map("customer_name")
+  customerPhone     String    @map("customer_phone")
+  customerEmail     String?   @map("customer_email")
+  customerAddress   String?   @map("customer_address")
+  status            String    @default("pending")
+  totalAmount       Decimal   @map("total_amount") @db.Decimal(10, 2)
+  shippingCost      Decimal   @default(0) @map("shipping_cost") @db.Decimal(10, 2)
+  paymentMethod     String    @default("cash_on_delivery") @map("payment_method")
+  notes             String?
+  whatsappChatUrl   String?   @map("whatsapp_chat_url")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+  confirmedAt       DateTime? @map("confirmed_at")
+  shippedAt         DateTime? @map("shipped_at")
+  deliveredAt       DateTime? @map("delivered_at")
+
+  items             OrderItem[]
+  statusHistory     OrderStatusHistory[]
+
+  @@index([orderNumber])
+  @@index([customerPhone])
+  @@index([status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id            String    @id @default(uuid())
+  orderId       String    @map("order_id")
+  productId     String?   @map("product_id")
+  productName   String    @map("product_name")
+  productImage  String?   @map("product_image")
+  size          String
+  color         String?
+  quantity      Int       @default(1)
+  unitPrice     Decimal   @map("unit_price") @db.Decimal(10, 2)
+  totalPrice    Decimal   @map("total_price") @db.Decimal(10, 2)
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  order         Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product       Product?  @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id          String    @id @default(uuid())
+  orderId     String    @map("order_id")
+  status      String
+  notes       String?
+  changedBy   String?   @map("changed_by")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  order       Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user        User?     @relation(fields: [changedBy], references: [id])
+
+  @@index([orderId])
+  @@map("order_status_history")
+}
+
+model Review {
+  id          String    @id @default(uuid())
+  productId   String?   @map("product_id")
+  customerName String?  @map("customer_name")
+  rating      Int
+  comment     String?
+  isApproved  Boolean   @default(false) @map("is_approved")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  product     Product?  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("reviews")
+}
+
+model SiteSetting {
+  id          String    @id @default(uuid())
+  key         String    @unique
+  value       String?
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@map("site_settings")
+}
+
+model ActivityLog {
+  id          String    @id @default(uuid())
+  userId      String?   @map("user_id")
+  action      String
+  entityType  String?   @map("entity_type")
+  entityId    String?   @map("entity_id")
+  details     Json?
+  ipAddress   String?   @map("ip_address")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  user        User?     @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@map("activity_logs")
+}
