@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { WhatsAppFloating } from "@/components/whatsapp-floating";
+import Script from "next/script";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -48,6 +49,11 @@ export default function RootLayout({
           <Footer />
           <WhatsAppFloating />
         </ThemeProvider>
+        <Script 
+          src="https://rodlli.vercel.app/widget.js" 
+          data-merchant="fl0w" 
+          strategy="afterInteractive" 
+        />
       </body>
     </html>
   );
