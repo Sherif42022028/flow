@@ -50,7 +50,7 @@ export default function RootLayout({
           <WhatsAppFloating />
         </ThemeProvider>
         <Script 
-          src="https://rodlli.vercel.app/widget.js" 
+          src="https://rodlliai.vercel.app/widget.js" 
           data-merchant="fl0w" 
           strategy="afterInteractive" 
         />
